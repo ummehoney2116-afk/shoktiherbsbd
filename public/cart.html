@@ -1,0 +1,59 @@
+<!doctype html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>কার্ট | Shokti Herbs BD</title><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="css/style.css"></head><body>
+<main><h1 id="title"></h1><div class="shop"><div id="left"></div><aside class="panel" id="sum"></aside></div></main>
+<script src="js/common.js"></script>
+<script>
+let area='in', view='';
+const FEE={in:70,sub:90,out:120};
+const AREA={in:'ঢাকা সিটির ভিতরে',sub:'ঢাকা সিটির বাইরে',out:'ঢাকা জেলার বাইরে'};
+const fee=()=>FEE[area];const sub=()=>cart().reduce((s,i)=>s+i.bottles*PRICE,0);
+const prod=id=>P.find(p=>p.id===id);
+const thumb=p=>p.img?`<img src="${p.img}" alt="">`:'';
+function chg(k,d){const c=cart();c[k].bottles=Math.max(1,c[k].bottles+d);save(c);draw()}
+function drop(k){const c=cart();c.splice(k,1);save(c);draw()}
+function clearCart(){if(confirm('পুরো কার্ট খালি করবেন?')){save([]);draw()}}
+function setArea(v){area=v;draw()}
+const line=(a,b)=>`<p class="line"><span>${a}</span><b>${b}</b></p>`;
+
+const formHTML=`<form id="f">
+<div class="panel"><h3>গ্রাহকের তথ্য</h3>
+<div class="pair"><label>নাম *<input name="name" required></label><label>ফোন নম্বর *<input name="phone" pattern="01[0-9]{9}" placeholder="01XXXXXXXXX" required></label></div>
+<label>ইমেইল (ঐচ্ছিক)<input name="email" type="email"></label><label>WhatsApp নম্বর (ঐচ্ছিক)<input name="whatsapp" pattern="01[0-9]{9}" placeholder="01XXXXXXXXX"></label>
+<label>ডেলিভারি ঠিকানা *<textarea name="address" rows="4" required></textarea></label></div>
+<div class="panel"><h3>ডেলিভারি এলাকা</h3>
+<label class="choice"><input type="radio" name="area" value="in" onchange="setArea(this.value)"> ঢাকা সিটির ভিতরে <b>৳70</b></label>
+<label class="choice"><input type="radio" name="area" value="sub" onchange="setArea(this.value)"> ঢাকা সিটির বাইরে <b>৳90</b></label>
+<label class="choice"><input type="radio" name="area" value="out" onchange="setArea(this.value)"> ঢাকা জেলার বাইরে <b>৳120</b></label><div class="panel"><h3>পেমেন্ট পদ্ধতি</h3><label class="choice"><input type="radio" checked> ক্যাশ অন ডেলিভারি (COD) <b>💵</b></label></div>
+<div class="panel"><label>অর্ডার নোট (ঐচ্ছিক)<textarea name="note" rows="2"></textarea></label></div>
+</form>`;
+
+function draw(){
+  const c=cart(), checkout=location.hash==='#checkout'&&c.length>0;
+  $('#title').textContent=checkout?'চেকআউট':`আপনার কার্ট (${c.length})`;
+  $('#sum').hidden=!c.length;
+  if(!c.length){view='';$('#left').innerHTML='<p>কার্ট খালি। <a href="index.html">পণ্য দেখুন</a></p>';return}
+  if(checkout){
+    if(view!=='out'){$('#left').innerHTML=formHTML;view='out';$('#f').onsubmit=send}
+    document.querySelector(`[name=area][value=${area}]`).checked=true;
+  }else{
+    view='cart';
+    $('#left').innerHTML=c.map((i,k)=>{const p=prod(i.id);return `<div class="panel item">${thumb(p)}<div><h3>${p.name}</h3><b>৳${PRICE}</b> <s>৳${REGULAR}</s></div><div class="step"><button onclick="drop(${k})">মুছুন</button><span><button onclick="chg(${k},-1)">−</button> ${i.bottles} <button onclick="chg(${k},1)">+</button></span><b>৳${i.bottles*PRICE}</b></div></div>`}).join('')+'<button class="clear" onclick="clearCart()">কার্ট খালি করুন</button>';
+  }
+  const total=sub()+fee();
+  $('#sum').innerHTML='<h3>অর্ডার সারসংক্ষেপ</h3>'+
+    (checkout?'<a href="#">কার্ট পরিবর্তন করুন</a>'+c.map(i=>line(prod(i.id).name+' × '+i.bottles,'৳'+i.bottles*PRICE)).join('')
+    :`<label>ডেলিভারি এলাকা<select onchange="setArea(this.value)">${Object.keys(FEE).map(k=>`<option value="${k}" ${area===k?'selected':''}>${AREA[k]} — ৳${FEE[k]}</option>`).join('')}</select></label>`)+    line('সাবটোটাল','৳'+sub())+line('ডেলিভারি চার্জ','৳'+fee())+'<hr>'+line('মোট','৳'+total)+
+    (checkout?`<button class="btn go" form="f">অর্ডার দিন — ৳${total}</button>`
+    :'<a class="btn go" href="#checkout">চেকআউটে যান ›</a><a class="btn" href="index.html">কেনাকাটা চালিয়ে যান</a>')+
+    '<p id="msg"></p>';
+}
+async function send(e){
+  e.preventDefault();
+  try{
+    const r=await fetch('/api/order',{method:'POST',body:JSON.stringify({...Object.fromEntries(new FormData(e.target)),items:cart()})});
+    if(!r.ok)throw 0;
+    save([]);$('#title').textContent='ধন্যবাদ!';$('#sum').hidden=true;$('#left').innerHTML='<p>আপনার অর্ডার পাওয়া গেছে।</p>';
+  }catch{$('#msg').textContent='অর্ডার যায়নি। কল করুন: +8801812121212'}
+}
+window.onhashchange=()=>{draw();scrollTo(0,0)};
+draw();
+</script></body></html>
