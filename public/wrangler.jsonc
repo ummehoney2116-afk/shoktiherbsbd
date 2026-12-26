@@ -1,0 +1,10 @@
+{
+  "name": "shoktiherbsbd",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./public" },
+  "d1_databases": [{ "binding": "DB", "database_name": "shokti", "database_id": "6a34fad0-b686-457f-b78d-9c3e6cca358a" }],
+  "send_email": [{ "name": "EMAIL" }],
+  "vars": { "MAIL_FROM": "orders@shoktiherbsbd.com" },
+  "triggers": { "crons": ["*/5 * * * *"] }
+}

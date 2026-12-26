@@ -51,9 +51,28 @@ async function send(e){
   try{
     const r=await fetch('/api/order',{method:'POST',body:JSON.stringify({...Object.fromEntries(new FormData(e.target)),items:cart()})});
     if(!r.ok)throw 0;
-    save([]);$('#title').textContent='ধন্যবাদ!';$('#sum').hidden=true;$('#left').innerHTML='<p>আপনার অর্ডার পাওয়া গেছে।</p>';
+    save([]);localStorage.removeItem('draft');$('#title').textContent='ধন্যবাদ!';$('#sum').hidden=true;$('#left').innerHTML='<p>আপনার অর্ডার পাওয়া গেছে।</p>';
   }catch{$('#msg').textContent='অর্ডার যায়নি। কল করুন: +8801812121212'}
 }
 window.onhashchange=()=>{draw();scrollTo(0,0)};
 draw();
+</script><script>
+let timer;
+function fill(){
+  const f=$('#f'); if(!f||f.elements.id) return;
+  if(!localStorage.draft) localStorage.draft=crypto.randomUUID();
+  f.insertAdjacentHTML('beforeend',`<input type="hidden" name="id" value="${localStorage.draft}"><small>সুবিধার জন্য আপনার নাম, ফোন ও ঠিকানা এই ডিভাইসে রাখা হয়। অর্ডার শেষ না হলেও আমরা যোগাযোগ করতে পারি।</small>`);
+  try{
+    const c=JSON.parse(decodeURIComponent(document.cookie.match(/(?:^|; )customer=([^;]+)/)[1]));
+    for(const k in c) f.elements[k].value=c[k];
+  }catch{}
+}
+document.addEventListener('input',e=>{
+  const f=e.target.form; if(!f||f.id!=='f') return;
+  const d=Object.fromEntries(new FormData(f));
+  document.cookie='customer='+encodeURIComponent(JSON.stringify({name:d.name,phone:d.phone,address:d.address}))+'; Max-Age=15552000; Path=/; SameSite=Lax; Secure';
+  clearTimeout(timer);
+  timer=setTimeout(()=>{if(/^01\d{9}$/.test(d.phone)&&cart().length)fetch('/api/draft',{method:'POST',body:JSON.stringify({...d,items:cart()})})},1500);
+});
+addEventListener('hashchange',fill); fill();
 </script></body></html>

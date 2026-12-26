@@ -1,0 +1,24 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Admin</title>
+<h2>Admin</h2>
+<button id="send">ইমেইলে কোড পাঠান</button> <input id="code" inputmode="numeric" maxlength="6"> <button id="ok">লগইন</button>
+<p id="msg"></p><select id="filter"><option value="">সব</option></select><div id="list"></div>
+<script>
+const S=['Incomplete','New','Confirmed','Delivered','Complete','Cancelled','Returned'];
+const $=s=>document.querySelector(s);
+S.forEach(s=>$('#filter').add(new Option(s)));
+const post=(u,d={})=>fetch('/api/admin/'+u,{method:'POST',body:JSON.stringify(d)});
+$('#send').onclick=async()=>{const r=await post('code');$('#msg').textContent=r.ok?'কোড পাঠানো হয়েছে':'পাঠানো যায়নি, ১ মিনিট পরে চেষ্টা করুন'};
+$('#ok').onclick=async()=>{const r=await post('verify',{code:$('#code').value.trim()});$('#msg').textContent=r.ok?'':'ভুল বা মেয়াদ শেষ';if(r.ok)load()};
+$('#filter').onchange=load;
+async function load(){
+  const r=await fetch('/api/admin/orders');if(!r.ok)return;
+  $('#list').replaceChildren(...(await r.json()).filter(o=>!$('#filter').value||o.status===$('#filter').value).map(o=>{
+    const d=JSON.parse(o.data),box=document.createElement('pre'),sel=document.createElement('select');
+    box.textContent=[new Date(o.updated).toLocaleString(),d.name,d.phone,d.address,d.note,d.items.map(i=>i.id+' x '+i.bottles).join(', '),'৳'+d.total].join('\n')+'\n';
+    S.forEach(s=>sel.add(new Option(s,s,false,s===o.status)));
+    sel.onchange=()=>post('status',{id:o.id,status:sel.value}).then(load);
+    box.append(sel);return box;
+  }));
+}
+load();
+</script>
