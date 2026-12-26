@@ -1,24 +1,72 @@
-<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Admin</title>
-<h2>Admin</h2>
-<button id="send">ইমেইলে কোড পাঠান</button> <input id="code" inputmode="numeric" maxlength="6"> <button id="ok">লগইন</button>
-<p id="msg"></p><select id="filter"><option value="">সব</option></select><div id="list"></div>
+<!doctype html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Admin | Shokti Herbs BD</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:'Noto Sans Bengali',sans-serif;color:#2b1d10;background:linear-gradient(#f7fbe9,#dcefb8,#b5dc85) fixed}
+header{display:flex;gap:12px;align-items:center;padding:12px 20px;background:#0f3d24;color:#fff;font-size:20px;font-weight:700}
+header img{width:48px;background:#fff;border-radius:50%}
+main{max-width:1100px;margin:auto;padding:20px}
+.panel{background:#fff;border:1px solid #ddd;border-radius:14px;padding:18px;box-shadow:0 6px 16px rgba(0,0,0,.08)}
+#login{max-width:380px;margin:40px auto;display:flex;flex-direction:column;gap:12px}
+input,button,select,.act{font:inherit;min-height:44px;border-radius:10px;border:1px solid #bbb;padding:8px 14px}
+button{cursor:pointer;background:#14522e;color:#fff;border:0;font-weight:700}
+#code{text-align:center;font-size:24px;letter-spacing:8px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.tabs button{background:var(--c);opacity:.6}.tabs button.on{opacity:1;box-shadow:0 0 0 3px #fff,0 0 0 5px var(--c)}
+#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:16px}
+.order{border-top:6px solid var(--c);display:flex;flex-direction:column;gap:8px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.badge{background:var(--c);color:#fff;border-radius:99px;padding:2px 12px;font-size:14px}
+small{color:#776}.total{font-size:22px;font-weight:700;color:#14522e}
+.row{display:flex;gap:8px}.act{flex:1;text-align:center;text-decoration:none;color:#14300a;background:#8ed14f;border:0}
+.act.call{background:#14522e;color:#fff}
+[hidden]{display:none!important}
+</style></head><body>
+<header><img src="images/logo.png" alt="">Shokti Herbs BD Admin</header>
+<main>
+<div id="login" class="panel">
+  <h2>অ্যাডমিন লগইন</h2>
+  <button id="send">📧 ইমেইলে কোড পাঠান</button>
+  <input id="code" inputmode="numeric" maxlength="6" placeholder="------">
+  <button id="ok">🔐 লগইন</button>
+  <p id="msg"></p>
+</div>
+<div id="dash" hidden><div class="tabs" id="tabs"></div><div id="list"></div></div>
+</main>
 <script>
-const S=['Incomplete','New','Confirmed','Delivered','Complete','Cancelled','Returned'];
+const S={Incomplete:'#e08a00',New:'#c0211f',Confirmed:'#1f6fd1',Delivered:'#7a3fc4',Complete:'#1f8a3b',Cancelled:'#666',Returned:'#8a4b21'};
+const N={heart:'হার্ট',liver:'লিভার',urine:'ইউরিন',gas:'গ্যাস',cough:'কফ',blood:'ব্লাড',leuco:'লিকুরিয়া',bleed:'ব্লিডিং অফ'};
 const $=s=>document.querySelector(s);
-S.forEach(s=>$('#filter').add(new Option(s)));
+let orders=[],filter='';
 const post=(u,d={})=>fetch('/api/admin/'+u,{method:'POST',body:JSON.stringify(d)});
-$('#send').onclick=async()=>{const r=await post('code');$('#msg').textContent=r.ok?'কোড পাঠানো হয়েছে':'পাঠানো যায়নি, ১ মিনিট পরে চেষ্টা করুন'};
-$('#ok').onclick=async()=>{const r=await post('verify',{code:$('#code').value.trim()});$('#msg').textContent=r.ok?'':'ভুল বা মেয়াদ শেষ';if(r.ok)load()};
-$('#filter').onchange=load;
+function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
+$('#send').onclick=async()=>{const r=await post('code');$('#msg').textContent=r.ok?'✅ কোড পাঠানো হয়েছে':'⚠️ পাঠানো যায়নি, ১ মিনিট পরে চেষ্টা করুন'};
+$('#ok').onclick=async()=>{const r=await post('verify',{code:$('#code').value.trim()});if(r.ok)load();else $('#msg').textContent='❌ ভুল বা মেয়াদ শেষ'};
 async function load(){
-  const r=await fetch('/api/admin/orders');if(!r.ok)return;
-  $('#list').replaceChildren(...(await r.json()).filter(o=>!$('#filter').value||o.status===$('#filter').value).map(o=>{
-    const d=JSON.parse(o.data),box=document.createElement('pre'),sel=document.createElement('select');
-    box.textContent=[new Date(o.updated).toLocaleString(),d.name,d.phone,d.address,d.note,d.items.map(i=>i.id+' x '+i.bottles).join(', '),'৳'+d.total].join('\n')+'\n';
-    S.forEach(s=>sel.add(new Option(s,s,false,s===o.status)));
-    sel.onchange=()=>post('status',{id:o.id,status:sel.value}).then(load);
-    box.append(sel);return box;
+  const r=await fetch('/api/admin/orders');
+  if(!r.ok){$('#login').hidden=false;$('#dash').hidden=true;return}
+  orders=await r.json();$('#login').hidden=true;$('#dash').hidden=false;draw();
+}
+function draw(){
+  $('#tabs').replaceChildren(...['',...Object.keys(S)].map(s=>{
+    const b=el('button',s===filter?'on':'',`${s||'সব'} (${orders.filter(o=>!s||o.status===s).length})`);
+    b.style.setProperty('--c',S[s]||'#14522e');b.onclick=()=>{filter=s;draw()};return b;
   }));
+  const shown=orders.filter(o=>!filter||o.status===filter);
+  $('#list').replaceChildren(...shown.map(o=>{
+    const d=JSON.parse(o.data),card=el('div','panel order');
+    card.style.setProperty('--c',S[o.status]||'#666');
+    const top=el('div','top');top.append(el('b','',d.name||'নাম দেয়নি'),el('span','badge',o.status));
+    const row=el('div','row'),call=el('a','act call','📞 কল'),wa=el('a','act','WhatsApp');
+    call.href='tel:+88'+d.phone;wa.href='https://wa.me/88'+d.phone;wa.target='_blank';row.append(call,wa);
+    const sel=el('select');Object.keys(S).forEach(s=>sel.add(new Option(s,s,false,s===o.status)));
+    sel.onchange=async()=>{await post('status',{id:o.id,status:sel.value});load()};
+    card.append(top,el('small','',new Date(o.updated).toLocaleString('en-GB')),el('div','','📱 '+d.phone),el('div','','📍 '+(d.address||'-')));
+    if(d.note)card.append(el('div','','📝 '+d.note));
+    d.items.forEach(i=>card.append(el('div','','🧴 '+(N[i.id]||i.id)+' × '+i.bottles)));
+    card.append(el('div','total','৳'+d.total),row,sel);return card;
+  }));
+  if(!shown.length)$('#list').textContent='কোনো অর্ডার নেই';
 }
 load();
-</script>
+</script></body></html>
