@@ -82,7 +82,7 @@ async function send(e){
     if(!r.ok)throw 0;
     const d=Object.fromEntries(new FormData(e.target)),items=cart(),total=sub()+fee();
     save([]);localStorage.removeItem('draft');
-    thanks(d,items,total);  }catch{$('#msg').textContent='অর্ডার যায়নি। কল করুন: +8801812121212'}
+    thanks(d,items,total);  }catch{$('#msg').innerHTML='অর্ডার যায়নি। কল করুন: <a href="tel:+8801812121212">📞 +8801812121212</a>'}
 }
 window.onhashchange=()=>{draw();scrollTo(0,0)};
 draw();
