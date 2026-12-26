@@ -18,3 +18,12 @@ small{color:#776}.total{font-size:22px;font-weight:700;color:#14522e}
 .row{display:flex;gap:8px}.act{flex:1;text-align:center;text-decoration:none;color:#14300a;background:#8ed14f;border:0}
 .act.call{background:#14522e;color:#fff}
 [hidden]{display:none!important}
+/* ===== order details ===== */
+#list{grid-template-columns:repeat(auto-fill,minmax(min(380px,100%),1fr));align-items:start}
+.box{border:1px solid #d9e6c8;background:#f7fbe9;border-radius:10px;padding:8px 12px}
+.val{font-weight:700;white-space:pre-wrap;overflow-wrap:anywhere}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{border:1px solid #d9e6c8;padding:6px;text-align:center}
+th{background:#14522e;color:#fff}
+.total{background:#fff1d6;border-radius:10px;padding:10px;text-align:center}

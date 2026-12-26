@@ -27,25 +27,40 @@ async function load(){
   if(!r.ok){$('#login').hidden=false;$('#dash').hidden=true;return}
   orders=await r.json();$('#login').hidden=true;$('#dash').hidden=false;draw();
 }
+const AREA={in:'ঢাকা সিটির ভিতরে',sub:'ঢাকা সিটির বাইরে',out:'ঢাকা জেলার বাইরে'};
+function box(label,value){const b=el('div','box');b.append(el('small','',label),el('div','val',value||'None'));return b}
+function card(o){
+  const d=JSON.parse(o.data),c=el('div','panel order');
+  c.style.setProperty('--c',S[o.status]||'#666');
+  const top=el('div','top');top.append(el('b','','অর্ডার #'+o.id.slice(0,6)),el('span','badge',o.status));
+
+  const bottles=d.items.reduce((s,i)=>s+i.bottles,0),sub=bottles*350;
+  const table=el('table');
+  const tr=(cells,tag)=>{const r=el('tr');cells.forEach(x=>r.append(el(tag||'td','',x)));table.append(r)};
+  tr(['সিরাপ','সাইজ','দাম','পরিমাণ','মোট'],'th');
+  d.items.forEach(i=>tr([N[i.id]||i.id,'450 ml','৳350',i.bottles,'৳'+i.bottles*350]));
+
+  const counts=el('div','grid2');
+  counts.append(box('সিরাপের ধরন',d.items.length+' টি'),box('মোট বোতল',bottles+' টি'),box('সাবটোটাল','৳'+sub),box('ডেলিভারি চার্জ','৳'+(d.total-sub)));
+
+  const row=el('div','row'),call=el('a','act call','📞 কল'),wa=el('a','act','WhatsApp');
+  call.href='tel:+88'+d.phone;wa.href='https://wa.me/88'+d.phone;wa.target='_blank';row.append(call,wa);
+  const sel=el('select');Object.keys(S).forEach(s=>sel.add(new Option(s,s,false,s===o.status)));
+  sel.onchange=async()=>{await post('status',{id:o.id,status:sel.value});load()};
+
+  c.append(top,el('small','',new Date(o.updated).toLocaleString('en-GB')),
+    box('👤 নাম',d.name),box('📱 ফোন',d.phone),box('💬 WhatsApp',d.phone?'+88'+d.phone:''),box('📧 ইমেইল',d.email),
+    box('📍 ডেলিভারি ঠিকানা',d.address),box('🚚 ডেলিভারি এলাকা',AREA[d.area]),
+    table,counts,box('📝 অর্ডার নোট',d.note),el('div','total','সর্বমোট বিল: ৳'+d.total),row,sel);
+  return c;
+}
 function draw(){
   $('#tabs').replaceChildren(...['',...Object.keys(S)].map(s=>{
     const b=el('button',s===filter?'on':'',`${s||'সব'} (${orders.filter(o=>!s||o.status===s).length})`);
     b.style.setProperty('--c',S[s]||'#14522e');b.onclick=()=>{filter=s;draw()};return b;
   }));
   const shown=orders.filter(o=>!filter||o.status===filter);
-  $('#list').replaceChildren(...shown.map(o=>{
-    const d=JSON.parse(o.data),card=el('div','panel order');
-    card.style.setProperty('--c',S[o.status]||'#666');
-    const top=el('div','top');top.append(el('b','',d.name||'নাম দেয়নি'),el('span','badge',o.status));
-    const row=el('div','row'),call=el('a','act call','📞 কল'),wa=el('a','act','WhatsApp');
-    call.href='tel:+88'+d.phone;wa.href='https://wa.me/88'+d.phone;wa.target='_blank';row.append(call,wa);
-    const sel=el('select');Object.keys(S).forEach(s=>sel.add(new Option(s,s,false,s===o.status)));
-    sel.onchange=async()=>{await post('status',{id:o.id,status:sel.value});load()};
-    card.append(top,el('small','',new Date(o.updated).toLocaleString('en-GB')),el('div','','📱 '+d.phone),el('div','','📍 '+(d.address||'-')));
-    if(d.note)card.append(el('div','','📝 '+d.note));
-    d.items.forEach(i=>card.append(el('div','','🧴 '+(N[i.id]||i.id)+' × '+i.bottles)));
-    card.append(el('div','total','৳'+d.total),row,sel);return card;
-  }));
+    $('#list').replaceChildren(...shown.map(card));
   if(!shown.length)$('#list').textContent='কোনো অর্ডার নেই';
 }
 load();
