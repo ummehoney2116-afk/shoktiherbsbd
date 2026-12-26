@@ -44,12 +44,12 @@ function card(o){
   counts.append(box('সিরাপের ধরন',d.items.length+' টি'),box('মোট বোতল',bottles+' টি'),box('সাবটোটাল','৳'+sub),box('ডেলিভারি চার্জ','৳'+(d.total-sub)));
 
   const row=el('div','row'),call=el('a','act call','📞 কল'),wa=el('a','act','WhatsApp');
-  call.href='tel:+88'+d.phone;wa.href='https://wa.me/88'+d.phone;wa.target='_blank';row.append(call,wa);
+  call.href='tel:+88'+d.phone;wa.href='https://wa.me/88'+(d.whatsapp||d.phone);wa.target='_blank';row.append(call,wa);
   const sel=el('select');Object.keys(S).forEach(s=>sel.add(new Option(s,s,false,s===o.status)));
   sel.onchange=async()=>{await post('status',{id:o.id,status:sel.value});load()};
 
   c.append(top,el('small','',new Date(o.updated).toLocaleString('en-GB')),
-    box('👤 নাম',d.name),box('📱 ফোন',d.phone),box('💬 WhatsApp',d.phone?'+88'+d.phone:''),box('📧 ইমেইল',d.email),
+    box('👤 নাম',d.name),box('📱 ফোন',d.phone),box('💬 WhatsApp',d.whatsapp),box('📧 ইমেইল',d.email),
     box('📍 ডেলিভারি ঠিকানা',d.address),box('🚚 ডেলিভারি এলাকা',AREA[d.area]),
     table,counts,box('📝 অর্ডার নোট',d.note),el('div','total','সর্বমোট বিল: ৳'+d.total),row,sel);
   return c;
