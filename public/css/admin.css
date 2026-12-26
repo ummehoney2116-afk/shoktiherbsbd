@@ -1,0 +1,20 @@
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:'Noto Sans Bengali',sans-serif;color:#2b1d10;background:linear-gradient(#f7fbe9,#dcefb8,#b5dc85) fixed}
+header{display:flex;gap:12px;align-items:center;padding:12px 20px;background:#0f3d24;color:#fff;font-size:20px;font-weight:700}
+header img{width:48px;background:#fff;border-radius:50%}
+main{max-width:1100px;margin:auto;padding:20px}
+.panel{background:#fff;border:1px solid #ddd;border-radius:14px;padding:18px;box-shadow:0 6px 16px rgba(0,0,0,.08)}
+#login{max-width:380px;margin:40px auto;display:flex;flex-direction:column;gap:12px}
+input,button,select,.act{font:inherit;min-height:44px;border-radius:10px;border:1px solid #bbb;padding:8px 14px}
+button{cursor:pointer;background:#14522e;color:#fff;border:0;font-weight:700}
+#code{text-align:center;font-size:24px;letter-spacing:8px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.tabs button{background:var(--c);opacity:.6}.tabs button.on{opacity:1;box-shadow:0 0 0 3px #fff,0 0 0 5px var(--c)}
+#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:16px}
+.order{border-top:6px solid var(--c);display:flex;flex-direction:column;gap:8px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.badge{background:var(--c);color:#fff;border-radius:99px;padding:2px 12px;font-size:14px}
+small{color:#776}.total{font-size:22px;font-weight:700;color:#14522e}
+.row{display:flex;gap:8px}.act{flex:1;text-align:center;text-decoration:none;color:#14300a;background:#8ed14f;border:0}
+.act.call{background:#14522e;color:#fff}
+[hidden]{display:none!important}
