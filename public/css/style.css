@@ -185,3 +185,15 @@ footer a[href^="product.html"]:hover{color:#8ed14f;padding-left:6px}
 .actions .go{margin:0}
 .fbk{background:#1877f2;color:#fff}
 #mine{text-align:left;border-top:1px solid #ddd}
+/* ===== order detail ===== */
+.shop>div{min-width:0}
+#mine{padding-top:14px}
+.obox{display:flex;flex-direction:column;border:1px solid #d9e6c8;background:#f7fbe9;border-radius:10px;padding:8px 12px;margin-bottom:8px;min-width:0}
+.obox small{color:#776}
+.obox b{white-space:pre-wrap;overflow-wrap:anywhere}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+#mine table{width:100%;border-collapse:collapse;text-align:center;background:#fff}
+#mine th,#mine td{border:1px solid #d9e6c8;padding:8px 4px}
+#mine th{background:#14522e;color:#fff}
+.grand{background:#fff1d6;border-radius:10px;padding:12px;text-align:center;font-size:22px;font-weight:700;color:#14522e}
+@media(max-width:600px){#mine table{font-size:12px}}
