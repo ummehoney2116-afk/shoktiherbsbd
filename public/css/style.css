@@ -177,3 +177,11 @@ footer a[href^="product.html"]:hover{color:#8ed14f;padding-left:6px}
 #more{border-left:0;border-radius:0 10px 10px 0;cursor:pointer}
 #t{margin-left:16px}
 #less:hover, #more:hover{background:#e3f3d8}
+/* ===== thank you ===== */
+.shop:has(.thanks){grid-template-columns:1fr}
+.thanks{max-width:720px;margin:auto;text-align:center}
+.tick{font-size:56px}
+.actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin:16px 0}
+.actions .go{margin:0}
+.fbk{background:#1877f2;color:#fff}
+#mine{text-align:left;border-top:1px solid #ddd}

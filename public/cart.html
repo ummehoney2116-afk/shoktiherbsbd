@@ -46,13 +46,43 @@ function draw(){
     :'<a class="btn go" href="#checkout">চেকআউটে যান ›</a><a class="btn" href="index.html">কেনাকাটা চালিয়ে যান</a>')+
     '<p id="msg"></p>';
 }
+function thanks(d,items,total){
+  $('#title').textContent='';
+  $('#sum').hidden=true;
+  $('#left').innerHTML=`<div class="panel thanks">
+    <div class="tick">✅</div>
+    <h2>Shokti Herbs BD তে অর্ডার করার জন্য ধন্যবাদ!</h2>
+    <p>আপনার অর্ডারটি গ্রহণ করা হয়েছে। খুব শীঘ্রই আমরা আপনার সাথে যোগাযোগ করব।</p>
+    <div class="actions">
+      <button class="btn red" id="see">📋 আপনার অর্ডারটি দেখুন</button>
+      <a class="btn go" href="index.html">🛍️ কেনাকাটা চালিয়ে যান</a>
+      <a class="btn call" href="tel:+8801812121212">📞 কল করুন</a>
+      <a class="btn wa" href="https://wa.me/8801822522922" target="_blank">💬 WhatsApp এ যোগাযোগ করুন</a>
+      <a class="btn fbk" href="https://www.facebook.com/shoktiherbsbd/" target="_blank">Facebook পেজ দেখুন</a>
+      <a class="btn" href="index.html#row">🧴 সব পণ্য দেখুন</a>
+    </div>
+    <div id="mine" hidden></div>
+  </div>`;
+  const mine=$('#mine');
+  [['নাম',d.name],['ফোন',d.phone],['ঠিকানা',d.address],
+   ...items.map(i=>[prod(i.id).name+' × '+i.bottles,'৳'+i.bottles*PRICE]),
+   ['ডেলিভারি চার্জ','৳'+(total-items.reduce((s,i)=>s+i.bottles*PRICE,0))],
+   ['সর্বমোট','৳'+total]
+  ].forEach(([a,b])=>{
+    const p=document.createElement('p'),x=document.createElement('span'),y=document.createElement('b');
+    p.className='line';x.textContent=a;y.textContent=b;p.append(x,y);mine.append(p);
+  });
+  $('#see').onclick=()=>mine.hidden=!mine.hidden;
+  scrollTo(0,0);
+}
 async function send(e){
   e.preventDefault();
   try{
     const r=await fetch('/api/order',{method:'POST',body:JSON.stringify({...Object.fromEntries(new FormData(e.target)),items:cart()})});
     if(!r.ok)throw 0;
-    save([]);localStorage.removeItem('draft');$('#title').textContent='ধন্যবাদ!';$('#sum').hidden=true;$('#left').innerHTML='<p>আপনার অর্ডার পাওয়া গেছে।</p>';
-  }catch{$('#msg').textContent='অর্ডার যায়নি। কল করুন: +8801812121212'}
+    const d=Object.fromEntries(new FormData(e.target)),items=cart(),total=sub()+fee();
+    save([]);localStorage.removeItem('draft');
+    thanks(d,items,total);  }catch{$('#msg').textContent='অর্ডার যায়নি। কল করুন: +8801812121212'}
 }
 window.onhashchange=()=>{draw();scrollTo(0,0)};
 draw();
