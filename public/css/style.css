@@ -12,7 +12,7 @@ main{max-width:1100px;margin:auto;padding:20px}.cover{width:100%}footer{padding:
 #add:hover{background:#eee8dc}
 .btn:hover{
     /* বাটনের চারপাশে কালার গ্লো তৈরি করবে */
-    box-shadow: 0 0 15px #2ecc71, 0 0 30px #27ae60;}
+    box-shadow: 0 0 15px #533416, 0 0 30px #533416;} 
 
   /*header & footer এর জন্য আলাদা স্টাইল*/
   header{display:block;padding:0;background:#fff;border-bottom:1px solid #ddd}
@@ -24,7 +24,7 @@ header .mid b{flex:none;font-size:22px;color:#14522e}
 .mid input{flex:1;min-width:0}.mid form button{width:52px;border:0;background:#c0211f;color:#fff}
 .cartbtn{background:#14522e;color:#fff;padding:10px 16px;border-radius:8px}
 .menu{justify-content:center}.menu a{color:#222;font-weight:700}
-footer{background:#121826;color:#fff;text-align:left;padding:32px 20px 100px}
+footer{background:#382410;color:#fff;text-align:left;padding:32px 20px 100px}
 .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:24px;max-width:1100px;margin:auto}
 footer a{display:block;color:#fff;margin:6px 0;text-decoration:none}
 footer a.fwa{display:block;width:fit-content;background:#23a047;padding:10px 18px;border-radius:8px}
