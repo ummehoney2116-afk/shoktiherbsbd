@@ -36,7 +36,7 @@ export default {
       const old = await q(env, 'SELECT created FROM login WHERE id=1').first();
       if (old && now() - old.created < 60000) return json({ error: '১ মিনিট পরে চেষ্টা করুন' }, 429);
       const code = String(crypto.getRandomValues(new Uint32Array(1))[0] % 1000000).padStart(6, '0');
-      await q(env, 'INSERT OR REPLACE INTO login VALUES(1,?,?,?,0)', code, now() + 30000, now()).run();
+      await q(env, 'INSERT OR REPLACE INTO login VALUES(1,?,?,?,0)', code, now() + 120000, now()).run();
       await mail(env, 'Admin login code', `Code: ${code} (30 সেকেন্ড)`);
       return json({ ok: true });
     }
@@ -49,7 +49,10 @@ export default {
       await q(env, 'INSERT INTO sessions VALUES(?,?)', token, now() + 8 * 3600000).run();
       return json({ ok: true }, 200, { 'Set-Cookie': `admin=${token}; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=28800` });
     }
-
+    if (path === '/api/sync') {
+      if (!env.SYNC_KEY || req.headers.get('X-Sync-Key') !== env.SYNC_KEY) return json({}, 401);
+      return json((await q(env, 'SELECT * FROM orders WHERE updated>? ORDER BY updated', now() - 30 * 86400000).all()).results);
+    }
     const token = (req.headers.get('Cookie') || '').match(/(?:^|; )admin=([^;]+)/)?.[1] || '';
     if (!await q(env, 'SELECT 1 FROM sessions WHERE token=? AND expires>?', token, now()).first()) return json({}, 401);
     if (path === '/api/admin/orders') return json((await q(env, 'SELECT * FROM orders ORDER BY updated DESC LIMIT 200').all()).results);
